@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holding Patterns</title>
+<style>
+  :root {
+    --bg: #f4f5f2;
+    --surface: #ffffff;
+    --surface-2: #eef0ec;
+    --ink: #1c211d;
+    --ink-2: #4d564f;
+    --ink-3: #7b847d;
+    --line: #d9ddd6;
+    --accent: #1f6f5c;
+    --accent-ink: #ffffff;
+    --wind: #b4561f;
+    --calm: #8a938c;
+    --danger: #b3261e;
+    --radius: 10px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121513; --surface: #1b1f1c; --surface-2: #242925; --ink: #e8ebe7; --ink-2: #b3bab4;
+      --ink-3: #848c86; --line: #323833; --accent: #5cc4a5; --accent-ink: #0d1a15; --wind: #f0965e;
+      --calm: #6f7871; --danger: #ff8a80; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121513; --surface: #1b1f1c; --surface-2: #242925; --ink: #e8ebe7; --ink-2: #b3bab4;
+    --ink-3: #848c86; --line: #323833; --accent: #5cc4a5; --accent-ink: #0d1a15; --wind: #f0965e;
+    --calm: #6f7871; --danger: #ff8a80; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 10px; font-weight: 600; }
+  .sub { color: var(--ink-3); font-size: 13px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .grid { display: grid; gap: 16px; }
+  @media (min-width: 820px) { .grid.two { grid-template-columns: 340px 1fr; align-items: start; } }
+
+  label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+  input, select {
+    width: 100%; font: inherit; font-family: var(--mono); color: var(--ink); background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 38px;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fields .full { grid-column: 1 / -1; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
+  .check input { width: auto; min-height: 0; }
+  .hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 12px; min-height: 38px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button.ghost { background: transparent; }
+  button.danger { color: var(--danger); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .plist { display: grid; gap: 8px; margin-top: 10px; }
+  .pitem {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; text-align: left; width: 100%;
+    padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .pitem[aria-current="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .pitem .nm { font-weight: 600; }
+  .pitem .meta { color: var(--ink-3); font-size: 12px; font-family: var(--mono); }
+  .pitem .quick { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: var(--mono); font-size: 12px; text-align: right; color: var(--ink-2); }
+  .empty { color: var(--ink-3); font-size: 14px; padding: 12px 0 4px; }
+
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 12px; }
+  .fig { background: var(--surface-2); border-radius: 8px; padding: 10px; }
+  .fig .k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .fig .v { font-family: var(--mono); font-size: 26px; font-weight: 600; line-height: 1.15; margin-top: 2px; }
+  .fig .nw { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  @media (max-width: 480px) { .fig .v { font-size: 21px; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-3); font-weight: 500; }
+  td.n { font-family: var(--mono); text-align: right; }
+  .error { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+  .detail-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .detail-head h3 { margin: 0; font-size: 20px; }
+  .tag { display: inline-block; font-size: 12px; font-family: var(--mono); color: var(--ink-2); background: var(--surface-2); border-radius: 6px; padding: 2px 6px; margin-right: 4px; }
+  svg.diagram { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 8px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); margin: 6px 0 14px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+  .entry { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .entry-out { font-size: 14px; margin-top: 8px; }
+  .entry-out b { font-size: 16px; }
+
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); padding: 16px; width: min(440px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+  dialog h3 { margin: 0 0 12px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg label { flex: 1; margin: 0; text-align: center; padding: 8px; cursor: pointer; font-size: 14px; color: var(--ink); background: var(--surface-2); }
+  .seg input { display: none; }
+  .seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  footer { margin-top: 24px; font-size: 12px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Holding Patterns</h1>
+      <div class="sub">Wind-corrected headings and outbound times</div>
+    </div>
+    <div class="row">
+      <button class="ghost" id="exportBtn" type="button">Export</button>
+      <button class="ghost" id="importBtn" type="button">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <div class="grid two">
+    <div class="grid">
+      <section class="card" aria-labelledby="condH">
+        <h2 id="condH">Conditions</h2>
+        <div class="fields">
+          <div>
+            <label for="tas">TAS (kt)</label>
+            <input id="tas" type="number" inputmode="decimal" min="1" step="1" value="120">
+          </div>
+          <div class="check" style="align-self:end;min-height:38px">
+            <input id="limitBank" type="checkbox" checked>
+            <label for="limitBank" style="margin:0">Max 25° bank</label>
+          </div>
+          <div>
+            <label for="windDir">Wind from (°)</label>
+            <input id="windDir" type="number" inputmode="numeric" min="0" max="360" step="1" value="270">
+          </div>
+          <div>
+            <label for="windSpd">Wind speed (kt)</label>
+            <input id="windSpd" type="number" inputmode="numeric" min="0" step="1" value="20">
+          </div>
+          <div class="full">
+            <label for="windRef">Wind direction is</label>
+            <select id="windRef">
+              <option value="M">Magnetic (ATIS / ATC)</option>
+              <option value="T">True (forecast / chart)</option>
+            </select>
+          </div>
+          <div class="full" id="varRow" hidden>
+            <label for="variation">Magnetic variation (° , E positive, W negative)</label>
+            <input id="variation" type="number" inputmode="decimal" step="0.1" value="-1">
+            <div class="hint" id="varHint"></div>
+          </div>
+        </div>
+        <details>
+          <summary>TAS from IAS</summary>
+          <div class="fields" style="margin-top:10px">
+            <div><label for="ias">IAS (kt)</label><input id="ias" type="number" inputmode="decimal" step="1" placeholder="e.g. 110"></div>
+            <div><label for="alt">Altitude (ft)</label><input id="alt" type="number" inputmode="numeric" step="100" placeholder="e.g. 3000"></div>
+            <div class="full row">
+              <button type="button" id="iasBtn">Use as TAS</button>
+              <span class="hint" id="iasOut">Rule of thumb: +2% per 1000 ft</span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="patH">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="patH" style="margin:0">Patterns</h2>
+          <button class="primary" id="addBtn" type="button">+ Add</button>
+        </div>
+        <div class="plist" id="plist"></div>
+      </section>
+    </div>
+
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <footer>
+    Exact solution: rate-1 turns (limited to 25° bank if ticked) flown in the moving air mass, solving outbound heading and time so the
+    aircraft rolls out on the inbound course with exactly the set inbound leg time. Outbound timing starts over or abeam the fix, whichever is later.
+    Rules of thumb shown for comparison. A training and planning aid, not a substitute for published procedures.
+  </footer>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="pform">
+    <h3 id="dlgTitle">Add pattern</h3>
+    <div class="fields">
+      <div class="full">
+        <label for="fName">Reference point</label>
+        <input id="fName" required placeholder="e.g. WTN NDB" autocomplete="off" style="font-family:inherit">
+      </div>
+      <div>
+        <label for="fCourse">Inbound course (°)</label>
+        <input id="fCourse" type="number" inputmode="numeric" min="0" max="360" step="1" required placeholder="e.g. 255">
+      </div>
+      <div>
+        <label for="fLeg">Inbound leg (min)</label>
+        <input id="fLeg" type="number" inputmode="decimal" min="0.5" step="0.5" value="1" required>
+      </div>
+      <div class="full">
+        <label>Turns</label>
+        <div class="seg">
+          <label><input type="radio" name="fTurn" value="R" checked>Right</label>
+          <label><input type="radio" name="fTurn" value="L">Left</label>
+        </div>
+      </div>
+      <div class="full">
+        <label for="fNote">Notes (optional)</label>
+        <input id="fNote" placeholder="e.g. MHA 3000, speed 180 KIAS" autocomplete="off" style="font-family:inherit">
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <button type="button" class="ghost danger" id="delBtn">Delete</button>
+      <div class="row">
+        <button type="button" class="ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<script src="hold-math.js"></script>
+<script>
+(() => {
+  'use strict';
+  const H = window.HoldMath;
+  const $ = (id) => document.getElementById(id);
+  const PKEY = 'holdingPatterns.v1', CKEY = 'holdingConditions.v1';
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+  };
+
+  let patterns = store.get(PKEY, []);
+  let selectedId = patterns[0]?.id ?? null;
+  let editingId = null;
+  let arrival = '';
+
+  const condInputs = ['tas', 'windDir', 'windSpd', 'windRef', 'variation', 'limitBank'];
+  const savedCond = store.get(CKEY, null);
+  if (savedCond) condInputs.forEach((k) => {
+    if (savedCond[k] === undefined) return;
+    if ($(k).type === 'checkbox') $(k).checked = savedCond[k]; else $(k).value = savedCond[k];
+  });
+
+  const hdg = (d) => String(Math.round(H.norm360(d)) || 360).padStart(3, '0') + '°';
+  const mmss = (s) => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const signed = (d, l = 'L', r = 'R') => (Math.abs(d) < 0.5 ? '0°' : `${Math.abs(d).toFixed(0)}° ${d < 0 ? l : r}`);
+
+  function conditions() {
+    const ref = $('windRef').value;
+    const v = parseFloat($('variation').value) || 0;
+    const raw = parseFloat($('windDir').value) || 0;
+    // Magnetic = True − East variation (East positive).
+    const windDir = ref === 'T' ? H.norm360(raw - v) : raw;
+    $('varRow').hidden = ref !== 'T';
+    $('varHint').textContent = ref === 'T' ? `Wind ${hdg(raw)}T → ${hdg(windDir)}M (variation ${Math.abs(v)}°${v < 0 ? 'W' : 'E'})` : '';
+    return { tas: parseFloat($('tas').value), windDir, windSpeed: parseFloat($('windSpd').value) || 0, limitBank: $('limitBank').checked };
+  }
+
+  function saveCond() {
+    const o = {}; condInputs.forEach((k) => { o[k] = $(k).type === 'checkbox' ? $(k).checked : $(k).value; });
+    store.set(CKEY, o);
+  }
+
+  function renderList(cond) {
+    const el = $('plist');
+    if (!patterns.length) {
+      el.innerHTML = '<div class="empty">No patterns yet. Add one with its reference point, inbound course and turn direction.</div>';
+      return;
+    }
+    el.innerHTML = patterns.map((p) => {
+      const r = H.computeHold(p, cond);
+      const q = r.ok ? `IN ${hdg(r.inbound.hdg)}<br>OUT ${hdg(r.exact.outboundHdg)} · ${mmss(r.exact.outboundTime)}` : '<span style="color:var(--danger)">no solution</span>';
+      return `<button type="button" class="pitem" data-id="${p.id}" aria-current="${p.id === selectedId}">
+        <span class="nm">${esc(p.name)}</span>
+        <span class="meta">${hdg(p.inboundCourse)} inbd · ${p.turn === 'L' ? 'LH' : 'RH'} · ${+p.legMinutes} min</span>
+        <span class="quick">${q}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function rotPt([x, y], T) { // rotate so the inbound track points up the screen
+    const c = Math.cos(T * Math.PI / 180), s = Math.sin(T * Math.PI / 180);
+    return [x * c - y * s, -(x * s + y * c)];
+  }
+
+  function diagram(p, r, cond) {
+    const T = r.inboundTrack;
+    const calm = H.noWindPath(p, cond.tas, cond.limitBank).map((q) => rotPt(q, T));
+    const wind = r.ok ? r.exact.path.map((q) => rotPt(q, T)) : [];
+    const all = calm.concat(wind, [[0, 0]]);
+    let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
+    all.forEach(([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
+    const W = 560, Hh = 380, pad = 46;
+    const sc = Math.min((W - pad * 2) / (maxX - minX || 1), (Hh - pad * 2) / (maxY - minY || 1));
+    const ox = W / 2 - ((minX + maxX) / 2) * sc, oy = Hh / 2 - ((minY + maxY) / 2) * sc;
+    const P = ([x, y]) => `${(ox + x * sc).toFixed(1)},${(oy + y * sc).toFixed(1)}`;
+    const line = (pts) => pts.map(P).join(' ');
+    const fx = ox, fy = oy;
+
+    // Arrowhead on the inbound leg of the wind path (or calm path).
+    const src = wind.length ? wind : calm;
+    const a = src[src.length - 2], b = src[src.length - 1];
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
+    // Wind arrow (pointing where the wind blows), top-left corner.
+    const windTo = cond.windDir + 180 - T;
+    const nRel = -T; // north relative to screen-up
+    const arrow = (cx, cy, ang, len, color, label) => {
+      const rad = ang * Math.PI / 180, dx = Math.sin(rad) * len / 2, dy = -Math.cos(rad) * len / 2;
+      return `<g stroke="${color}" fill="${color}"><line x1="${cx - dx}" y1="${cy - dy}" x2="${cx + dx}" y2="${cy + dy}" stroke-width="2" marker-end="url(#ah-${color === 'var(--wind)' ? 'w' : 'n'})"/></g>
+        <text x="${cx}" y="${cy + len / 2 + 16}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${label}</text>`;
+    };
+    return `<svg class="diagram" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Hold diagram, inbound course pointing up">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="ah-w" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--wind)"/></marker>
+        <marker id="ah-n" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/></marker>
+      </defs>
+      <line x1="${fx}" y1="${fy}" x2="${fx}" y2="${Hh}" stroke="var(--line)" stroke-width="1" />
+      <polyline points="${line(calm)}" fill="none" stroke="var(--calm)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      ${wind.length ? `<polyline points="${line(wind)}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
+      <polyline points="${P(a)} ${P(mid)}" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ah)"/>
+      <g transform="translate(${fx},${fy})">
+        <polygon points="0,-8 7,5 -7,5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+      </g>
+      <text x="${fx + (p.turn === 'L' ? 14 : -14)}" y="${fy - 10}" text-anchor="${p.turn === 'L' ? 'start' : 'end'}" font-size="13" font-weight="600" fill="var(--ink)">${esc(p.name)}</text>
+      <text x="${fx + (p.turn === 'L' ? -8 : 8)}" y="${fy + 40}" text-anchor="${p.turn === 'L' ? 'end' : 'start'}" font-size="12" fill="var(--ink-2)" font-family="var(--mono)">${hdg(T)}</text>
+      ${cond.windSpeed > 0 ? arrow(36, 40, windTo, 34, 'var(--wind)', `${hdg(cond.windDir)}/${Math.round(cond.windSpeed)}`) : ''}
+      ${arrow(W - 30, 40, nRel, 30, 'var(--ink-3)', 'N')}
+    </svg>`;
+  }
+
+  function renderDetail(cond) {
+    const el = $('detail');
+    const p = patterns.find((x) => x.id === selectedId);
+    if (!p) {
+      el.innerHTML = `<h2>Result</h2><div class="empty">Add a holding pattern to see wind-corrected headings and timing.</div>`;
+      return;
+    }
+    const r = H.computeHold(p, cond);
+    const nw = r.noWind;
+    let html = `<div class="detail-head">
+      <div><h3>${esc(p.name)}</h3>
+        <div style="margin-top:4px"><span class="tag">${hdg(p.inboundCourse)} inbound</span><span class="tag">${p.turn === 'L' ? 'Left' : 'Right'} turns</span><span class="tag">${+p.legMinutes} min</span></div>
+        ${p.note ? `<div class="hint" style="margin-top:6px">${esc(p.note)}</div>` : ''}
+      </div>
+      <button type="button" id="editBtn">Edit</button>
+    </div>`;
+
+    if (r.error) html += `<div class="error">${esc(r.error)}</div>`;
+
+    if (r.ok) {
+      const e = r.exact;
+      html += `<div class="figs">
+        <div class="fig"><div class="k">Inbound hdg</div><div class="v">${hdg(r.inbound.hdg)}</div><div class="nw">no wind ${hdg(nw.inboundHdg)}</div></div>
+        <div class="fig"><div class="k">Outbound hdg</div><div class="v">${hdg(e.outboundHdg)}</div><div class="nw">no wind ${hdg(nw.outboundHdg)}</div></div>
+        <div class="fig"><div class="k">Outbound time</div><div class="v">${mmss(e.outboundTime)}</div><div class="nw">no wind ${mmss(nw.outboundTime)}</div></div>
+      </div>
+      <div class="hint" style="margin:-4px 0 12px">Start outbound timing <b>${e.timingFrom === 'abeam' ? `abeam ${esc(p.name)}` : 'wings level after the outbound turn'}</b>${e.timingFrom === 'abeam' ? ` (${Math.round(e.abeamAfter)} s after rolling out)` : ''}.</div>`;
+    }
+    html += diagram(p, r, cond);
+    html += `<div class="legend"><span><i style="border-color:var(--accent)"></i>Ground track with wind</span><span><i style="border-color:var(--calm);border-top-style:dashed"></i>No-wind pattern</span><span>Inbound course points up</span></div>`;
+
+    if (r.ok) {
+      const e = r.exact, ru = r.rules;
+      const hw = r.inbound.headwind, xw = r.inbound.crosswind;
+      html += `<table>
+        <tr><th></th><th style="text-align:right">Exact</th><th style="text-align:right">Rule of thumb</th></tr>
+        <tr><td>Inbound heading</td><td class="n">${hdg(r.inbound.hdg)}</td><td class="n">${hdg(ru.inboundHdg)}</td></tr>
+        <tr><td>Outbound heading</td><td class="n">${hdg(e.outboundHdg)}</td><td class="n">${hdg(ru.outboundHdg3)} <span class="sub">(3×)</span><br>${hdg(ru.outboundHdg2)} <span class="sub">(2×)</span></td></tr>
+        <tr><td>Outbound time</td><td class="n">${mmss(e.outboundTime)}</td><td class="n">${mmss(ru.outboundTime)} <span class="sub">(1 s/kt)</span></td></tr>
+      </table>
+      <details><summary>More figures</summary>
+        <table style="margin-top:8px">
+          <tr><td>Inbound drift correction</td><td class="n">${signed(r.inbound.wca)}</td></tr>
+          <tr><td>Outbound correction vs no-wind</td><td class="n">${signed(H.angDiff(e.outboundHdg, nw.outboundHdg))}</td></tr>
+          <tr><td>Wind component inbound</td><td class="n">${Math.abs(hw) < 0.5 ? '0 kt' : `${Math.abs(hw).toFixed(0)} kt ${hw > 0 ? 'head' : 'tail'}`}, ${Math.abs(xw) < 0.5 ? '0 kt' : `${Math.abs(xw).toFixed(0)} kt from ${xw > 0 ? 'left' : 'right'}`}</td></tr>
+          <tr><td>Groundspeed inbound / outbound</td><td class="n">${r.inbound.gs.toFixed(0)} / ${e.outboundGs.toFixed(0)} kt</td></tr>
+          <tr><td>Outbound time from wings level</td><td class="n">${mmss(e.outboundTimeFromWingsLevel)}</td></tr>
+          <tr><td>Turn rate / radius (air)</td><td class="n">${r.rate.toFixed(2)}°/s / ${r.radiusNm.toFixed(2)} nm</td></tr>
+          <tr><td>Outbound turn / inbound turn</td><td class="n">${mmss(e.turn1Secs)} / ${mmss(e.turn2Secs)}</td></tr>
+          <tr><td>Total time per circuit</td><td class="n">${mmss(e.totalSecs)}</td></tr>
+        </table>
+      </details>`;
+    }
+
+    // Entry
+    let entryHtml = '';
+    if (arrival !== '' && !isNaN(+arrival)) {
+      const en = H.entryFor(p, +arrival);
+      const how = en.entry === 'Direct' ? `Over ${esc(p.name)}, turn ${p.turn === 'L' ? 'left' : 'right'} onto the outbound heading.`
+        : en.entry === 'Parallel' ? `Over ${esc(p.name)}, turn onto ${hdg(en.parallelTrack)} (parallel to inbound, non-holding side) for the leg time, then turn ${p.turn === 'L' ? 'right' : 'left'} back to the fix or inbound course.`
+        : `Over ${esc(p.name)}, track ${hdg(en.offsetTrack)} (30° into the holding side) for the leg time, then turn ${p.turn === 'L' ? 'left' : 'right'} onto the inbound course.`;
+      entryHtml = `<div class="entry-out"><b>${en.entry}</b>${en.nearBoundary ? ' <span class="sub">(within 5° of a sector boundary, either entry is acceptable)</span>' : ''}<div class="hint">${how}</div></div>`;
+    }
+    html += `<div class="entry">
+      <h2>Entry</h2>
+      <div class="row" style="flex-wrap:nowrap">
+        <div style="flex:1"><label for="arrival">Heading when arriving at ${esc(p.name)} (°)</label>
+        <input id="arrival" type="number" inputmode="numeric" min="0" max="360" step="1" value="${esc(arrival)}" placeholder="e.g. 140"></div>
+      </div>
+      ${entryHtml}
+    </div>`;
+
+    el.innerHTML = html;
+    $('editBtn').onclick = () => openForm(p);
+    $('arrival').oninput = (ev) => {
+      arrival = ev.target.value;
+      const pos = ev.target.selectionStart;
+      render();
+      const a = $('arrival'); a.focus(); try { a.setSelectionRange(pos, pos); } catch { /* number inputs */ }
+    };
+  }
+
+  function render() {
+    const cond = conditions();
+    renderList(cond);
+    renderDetail(cond);
+  }
+
+  // Patterns list interactions
+  $('plist').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.pitem'); if (!b) return;
+    selectedId = b.dataset.id; render();
+    if (window.matchMedia('(max-width: 819px)').matches) $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Form
+  const dlg = $('dlg');
+  function openForm(p) {
+    editingId = p ? p.id : null;
+    $('dlgTitle').textContent = p ? 'Edit pattern' : 'Add pattern';
+    $('fName').value = p ? p.name : '';
+    $('fCourse').value = p ? p.inboundCourse : '';
+    $('fLeg').value = p ? p.legMinutes : 1;
+    $('fNote').value = p ? p.note || '' : '';
+    document.querySelector(`input[name=fTurn][value=${p && p.turn === 'L' ? 'L' : 'R'}]`).checked = true;
+    $('delBtn').hidden = !p;
+    dlg.showModal();
+    $('fName').focus();
+  }
+  $('addBtn').onclick = () => openForm(null);
+  $('cancelBtn').onclick = () => dlg.close();
+  $('delBtn').onclick = () => {
+    const p = patterns.find((x) => x.id === editingId);
+    if (!p || !confirm(`Delete ${p.name}?`)) return;
+    patterns = patterns.filter((x) => x.id !== editingId);
+    if (selectedId === editingId) selectedId = patterns[0]?.id ?? null;
+    store.set(PKEY, patterns); dlg.close(); render();
+  };
+  $('pform').addEventListener('submit', (ev) => {
+    const course = parseFloat($('fCourse').value);
+    if (!$('fName').value.trim() || isNaN(course)) { ev.preventDefault(); return; }
+    const data = {
+      name: $('fName').value.trim(),
+      inboundCourse: H.norm360(course) || 360,
+      turn: document.querySelector('input[name=fTurn]:checked').value,
+      legMinutes: parseFloat($('fLeg').value) || 1,
+      note: $('fNote').value.trim(),
+    };
+    if (editingId) patterns = patterns.map((x) => (x.id === editingId ? { ...x, ...data } : x));
+    else { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); patterns.push({ id, ...data }); selectedId = id; }
+    store.set(PKEY, patterns); render();
+  });
+
+  // Conditions
+  condInputs.forEach((k) => $(k).addEventListener('input', () => { saveCond(); render(); }));
+  $('iasBtn').onclick = () => {
+    const ias = parseFloat($('ias').value), alt = parseFloat($('alt').value) || 0;
+    if (!(ias > 0)) return;
+    const tas = Math.round(ias * (1 + 0.02 * alt / 1000));
+    $('tas').value = tas; $('iasOut').textContent = `TAS ≈ ${tas} kt`; saveCond(); render();
+  };
+
+  // Export / import
+  $('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: 'holding-patterns', version: 1, patterns }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'holding-patterns.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('importBtn').onclick = () => $('importFile').click();
+  $('importFile').onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const list = (Array.isArray(data) ? data : data.patterns || []).filter((p) => p && p.name && !isNaN(+p.inboundCourse));
+      const known = new Set(patterns.map((p) => p.id));
+      list.forEach((p) => {
+        const clean = { id: p.id && !known.has(p.id) ? String(p.id) : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: String(p.name), inboundCourse: H.norm360(+p.inboundCourse) || 360, turn: p.turn === 'L' ? 'L' : 'R',
+          legMinutes: +p.legMinutes || 1, note: p.note ? String(p.note) : '' };
+        patterns.push(clean); known.add(clean.id);
+      });
+      store.set(PKEY, patterns); if (!selectedId && patterns[0]) selectedId = patterns[0].id; render();
+      alert(`Imported ${list.length} pattern${list.length === 1 ? '' : 's'}.`);
+    } catch { alert('Could not read that file.'); }
+    ev.target.value = '';
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
