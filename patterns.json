@@ -1,0 +1,15 @@
+{
+  "patterns": [
+    {
+      "name": "EXAMPLE NDB",
+      "lat": 53.745,
+      "lon": -2.883,
+      "inboundCourse": 255,
+      "turn": "R",
+      "legMinutes": 1,
+      "altitudeFt": 2000,
+      "variation": -1,
+      "note": "Example only, not published data. Replace with your holds."
+    }
+  ]
+}
