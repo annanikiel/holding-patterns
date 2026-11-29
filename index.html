@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Holding Patterns</title>
 <style>
   :root {
@@ -14,176 +19,179 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #121513; --surface: #1b1f1c; --surface-2: #242925; --ink: #e8ebe7; --ink-2: #b3bab4; --ink-3: #848c86;
-      --line: #323833; --accent: #5cc4a5; --accent-ink: #0d1a15; --wind: #f0965e; --entry: #a99bff; --calm: #6f7871;
+      --bg: #101211; --surface: #1a1e1b; --surface-2: #242925; --ink: #eef1ed; --ink-2: #b3bab4; --ink-3: #848c86;
+      --line: #323833; --accent: #5cc4a5; --accent-ink: #0d1a15; --wind: #f0965e; --entry: #b3a7ff; --calm: #6f7871;
       --danger: #ff8a80; --warn-bg: #2d2418; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #121513; --surface: #1b1f1c; --surface-2: #242925; --ink: #e8ebe7; --ink-2: #b3bab4; --ink-3: #848c86;
-    --line: #323833; --accent: #5cc4a5; --accent-ink: #0d1a15; --wind: #f0965e; --entry: #a99bff; --calm: #6f7871;
+    --bg: #101211; --surface: #1a1e1b; --surface-2: #242925; --ink: #eef1ed; --ink-2: #b3bab4; --ink-3: #848c86;
+    --line: #323833; --accent: #5cc4a5; --accent-ink: #0d1a15; --wind: #f0965e; --entry: #b3a7ff; --calm: #6f7871;
     --danger: #ff8a80; --warn-bg: #2d2418; color-scheme: dark;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 48px; }
-  header { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  main { max-width: 680px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px 40px; }
+  body[data-view="fly"] .plan-only { display: none !important; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  h1 { font-size: 17px; margin: 0; }
   h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 8px; font-weight: 600; }
-  .sub { color: var(--ink-3); font-size: 13px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-  .grid { display: grid; gap: 14px; }
-  @media (min-width: 840px) { .grid.two { grid-template-columns: 320px 1fr; align-items: start; } }
-  .stack > * + * { margin-top: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-top: 12px; }
 
   label, .lbl { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
   input, select {
     width: 100%; font: inherit; font-family: var(--mono); color: var(--ink); background: var(--surface-2);
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px;
   }
-  select { font-family: inherit; }
+  select { font-family: inherit; font-weight: 600; font-size: 16px; }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .full { grid-column: 1 / -1; }
   .hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
   .check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
   .check input { width: auto; min-height: 0; }
-  button { font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+  button { font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 12px; min-height: 36px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
   .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg label { position: relative; flex: 1; margin: 0; text-align: center; padding: 8px 6px; cursor: pointer; font-size: 13px; color: var(--ink); background: var(--surface-2); }
+  .seg label { position: relative; flex: 1; margin: 0; text-align: center; padding: 9px 10px; cursor: pointer; font-size: 14px; color: var(--ink); background: var(--surface-2); }
   .seg label + label { border-left: 1px solid var(--line); }
   .seg input { position: absolute; inset: 0; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; pointer-events: none; }
   .seg label:has(input:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tabs { min-width: 170px; }
 
-  .picker { min-width: min(100%, 320px); flex: 1; max-width: 420px; }
-  .picker select { font-weight: 600; font-size: 16px; }
-  .tags { margin-top: 6px; }
-  .tag { display: inline-block; font-size: 12px; font-family: var(--mono); color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin: 0 4px 4px 0; }
+  .top { display: grid; grid-template-columns: 1fr 120px; gap: 10px; }
+  .top #arrival { font-size: 26px; font-weight: 650; text-align: center; padding: 4px 6px; min-height: 52px; }
+  .top select { min-height: 52px; }
 
-  .figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 640px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .windbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; flex-wrap: wrap; }
+  .windbar .w { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+  .windbar .w small { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+  .windbar .seg { min-width: 180px; }
+  .windbar .entered { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+
+  .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   .fig { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
-  .fig .k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
-  .fig .v { font-family: var(--mono); font-size: 32px; font-weight: 650; line-height: 1.1; margin-top: 2px; }
-  .fig .v.word { font-family: inherit; font-size: 26px; padding: 2px 0; }
-  .fig .nw { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 2px; }
-  .fig .x { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .fig .k { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .fig .v { font-family: var(--mono); font-size: 44px; font-weight: 700; line-height: 1.05; margin-top: 2px; letter-spacing: -0.02em; }
+  .fig .v.word { font-family: inherit; font-size: 30px; padding: 4px 0 3px; letter-spacing: 0; }
+  .fig .nw { font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .fig .x { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
   .fig.entry .v { color: var(--entry); }
-  @media (max-width: 400px) { .fig .v { font-size: 27px; } .fig .v.word { font-size: 22px; } }
-  .notes { font-size: 13px; color: var(--ink-2); margin: 8px 2px 0; }
-  .notes p { margin: 2px 0; }
+  @media (max-width: 380px) { .fig .v { font-size: 38px; } .fig .v.word { font-size: 25px; } }
+  .notes { font-size: 14px; color: var(--ink-2); margin: 10px 2px 0; }
+  .notes p { margin: 3px 0; }
 
-  .wind-box { background: var(--surface-2); border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; }
-  .wind-box .big { font-family: var(--mono); font-size: 18px; font-weight: 600; }
   .warn { background: var(--warn-bg); color: var(--ink); border-left: 3px solid var(--wind); padding: 8px 10px; border-radius: 6px; font-size: 13px; margin-top: 8px; }
   .error { color: var(--danger); font-size: 14px; margin: 8px 0; }
 
-  svg.diagram { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 8px; }
-  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); margin: 8px 0 4px; flex-wrap: wrap; }
+  svg.diagram { width: 100%; height: auto; display: block; background: var(--surface-2); border-radius: 8px; margin-top: 10px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-3); margin: 6px 0 0; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   th { color: var(--ink-3); font-weight: 500; }
   td.n, th.n { font-family: var(--mono); text-align: right; }
-  details { margin-top: 12px; }
-  summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  footer { margin-top: 24px; font-size: 12px; color: var(--ink-3); }
+  .tag { display: inline-block; font-size: 12px; font-family: var(--mono); color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; margin: 0 4px 4px 0; }
+  footer { margin-top: 20px; font-size: 12px; color: var(--ink-3); }
   footer a { color: inherit; }
 </style>
 </head>
-<body>
+<body data-view="fly">
 <main>
   <header>
-    <div>
-      <h1>Holding Patterns</h1>
-      <div class="sub">Wind-corrected headings, timing and entry</div>
-    </div>
-    <div class="picker">
-      <label for="pattern">Holding pattern</label>
-      <select id="pattern"><option>Loading…</option></select>
+    <h1>Holding Patterns</h1>
+    <div class="seg tabs" role="radiogroup" aria-label="View">
+      <label><input type="radio" name="view" value="fly" checked>Fly</label>
+      <label><input type="radio" name="view" value="plan">Plan</label>
     </div>
   </header>
 
   <div id="loadError"></div>
+
+  <div class="top">
+    <div>
+      <label for="pattern">Hold</label>
+      <select id="pattern"><option>Loading…</option></select>
+    </div>
+    <div>
+      <label for="arrival">Heading now</label>
+      <input id="arrival" type="number" inputmode="numeric" min="0" max="360" step="1" placeholder="—" enterkeyhint="done">
+    </div>
+  </div>
+
+  <div class="windbar">
+    <div class="w" id="windNow">—</div>
+    <div class="seg" role="radiogroup" aria-label="Wind source">
+      <label><input type="radio" name="windSrc" value="forecast" checked>Forecast</label>
+      <label><input type="radio" name="windSrc" value="entered">Entered</label>
+    </div>
+    <div class="entered" id="enteredBox">
+      <div><label for="windDir">Wind from (°<span class="refLbl">M</span>)</label>
+        <input id="windDir" type="number" inputmode="numeric" min="0" max="360" step="1" value="270"></div>
+      <div><label for="windSpd">Speed (kt)</label>
+        <input id="windSpd" type="number" inputmode="numeric" min="0" step="1" value="15"></div>
+    </div>
+  </div>
+  <div id="windWarn"></div>
+
   <section class="figs" id="figs" aria-live="polite"></section>
   <div class="notes" id="notes"></div>
+  <div id="diagram"></div>
 
-  <div class="grid two" style="margin-top:14px">
-    <div class="stack">
-      <section class="card">
-        <h2>Approach</h2>
-        <div id="patInfo"></div>
-        <div class="fields" style="margin-top:10px">
-          <div>
-            <label for="arrival">Heading flying (°M)</label>
-            <input id="arrival" type="number" inputmode="numeric" min="0" max="360" step="1" placeholder="e.g. 140">
-          </div>
-          <div>
-            <label for="ias">IAS (kt)</label>
-            <input id="ias" type="number" inputmode="numeric" min="1" step="1" value="100">
-          </div>
-          <div class="full hint" id="tasHint"></div>
-        </div>
-      </section>
+  <section class="card plan-only">
+    <h2>Hold</h2>
+    <div id="patInfo"></div>
+  </section>
 
-      <section class="card">
-        <h2>Wind</h2>
-        <div class="fields">
-          <div class="full">
-            <div class="seg" role="radiogroup" aria-label="Wind source">
-              <label><input type="radio" name="windSrc" value="forecast" checked>Forecast</label>
-              <label><input type="radio" name="windSrc" value="entered">Entered</label>
-            </div>
-          </div>
-          <div class="full">
-            <div class="seg" role="radiogroup" aria-label="Wind direction reference">
-              <label><input type="radio" name="windRef" value="M" checked>Magnetic</label>
-              <label><input type="radio" name="windRef" value="T">True</label>
-            </div>
-          </div>
+  <section class="card plan-only">
+    <h2>Settings</h2>
+    <div class="fields">
+      <div>
+        <label for="ias">IAS (kt)</label>
+        <input id="ias" type="number" inputmode="numeric" min="1" step="1" value="100">
+      </div>
+      <div class="hint" id="tasHint" style="align-self:end;padding-bottom:12px"></div>
+      <div class="full">
+        <span class="lbl">Wind directions</span>
+        <div class="seg" role="radiogroup" aria-label="Wind direction reference">
+          <label><input type="radio" name="windRef" value="M" checked>Magnetic</label>
+          <label><input type="radio" name="windRef" value="T">True</label>
         </div>
-        <div id="forecastBox"></div>
-        <div class="fields" id="enteredBox" style="margin-top:10px">
-          <div>
-            <label for="windDir">Wind from (°<span class="refLbl">M</span>)</label>
-            <input id="windDir" type="number" inputmode="numeric" min="0" max="360" step="1" value="270">
-          </div>
-          <div>
-            <label for="windSpd">Speed (kt)</label>
-            <input id="windSpd" type="number" inputmode="numeric" min="0" step="1" value="15">
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Method</h2>
+      </div>
+      <div class="full">
+        <span class="lbl">Method</span>
         <div class="seg" role="radiogroup" aria-label="Calculation method">
           <label><input type="radio" name="method" value="rules" checked>Rule of thumb</label>
           <label><input type="radio" name="method" value="exact">Exact</label>
         </div>
         <div class="hint" id="methodHint"></div>
-        <div class="check" style="margin-top:10px">
-          <input id="limitBank" type="checkbox" checked>
-          <label for="limitBank" style="margin:0">Rate 1 turns, max 25° bank</label>
-        </div>
-      </section>
+      </div>
+      <div class="full check">
+        <input id="limitBank" type="checkbox" checked>
+        <label for="limitBank" style="margin:0">Rate 1 turns, max 25° bank</label>
+      </div>
     </div>
+  </section>
 
-    <section class="card">
-      <div id="diagram"></div>
-      <div id="details"></div>
-    </section>
-  </div>
+  <section class="card plan-only">
+    <h2>Forecast</h2>
+    <div id="forecastBox"></div>
+  </section>
 
-  <footer>
-    Holding patterns are loaded from <code>patterns.json</code>. Forecast wind: UK Met Office model via
-    <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), interpolated from pressure levels to the hold altitude.
-    A training and planning aid, not a substitute for published procedures or an official forecast.
+  <section class="card plan-only">
+    <h2>Rule of thumb vs exact</h2>
+    <div id="details"></div>
+  </section>
+
+  <footer class="plan-only">
+    Holds are loaded from <code>patterns.json</code>. Forecast: UK Met Office model via
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), interpolated to the hold altitude.
+    Works offline once loaded; the last forecast is kept. A training and planning aid, not a substitute for published procedures or an official forecast.
   </footer>
 </main>
 
@@ -210,10 +218,11 @@
   const radio = (name) => document.querySelector(`input[name=${name}]:checked`).value;
   const setRadio = (name, v) => { const el = document.querySelector(`input[name=${name}][value="${v}"]`); if (el) el.checked = true; };
   const varText = (v) => `${Math.abs(v)}°${v < 0 ? 'W' : 'E'}`;
+  const zTime = (ms) => { const t = new Date(ms); return `${String(t.getUTCHours()).padStart(2, '0')}${String(t.getUTCMinutes()).padStart(2, '0')}Z`; };
 
   let patterns = [];
-  let forecasts = store.get(FCKEY, {}); // key -> { fetchedAt, data }
-  let fcState = {}; // key -> 'loading' | error string
+  const forecasts = store.get(FCKEY, {}); // key -> { fetchedAt, data }
+  const fcState = {}; // key -> 'loading' | error string
   const lastTry = {}; // key -> ms, so a failing request isn't retried on every render
 
   // ---------- settings ----------
@@ -223,28 +232,28 @@
   if (settings.windSpd !== undefined) $('windSpd').value = settings.windSpd;
   if (settings.arrival !== undefined) $('arrival').value = settings.arrival;
   if (settings.limitBank !== undefined) $('limitBank').checked = settings.limitBank;
-  ['windSrc', 'windRef', 'method'].forEach((k) => settings[k] && setRadio(k, settings[k]));
+  ['windSrc', 'windRef', 'method', 'view'].forEach((k) => settings[k] && setRadio(k, settings[k]));
 
   function saveSettings() {
     store.set(SKEY, {
       ias: $('ias').value, windDir: $('windDir').value, windSpd: $('windSpd').value, arrival: $('arrival').value,
       limitBank: $('limitBank').checked, windSrc: radio('windSrc'), windRef: radio('windRef'), method: radio('method'),
-      patternName: current()?.name,
+      view: radio('view'), patternName: current()?.name,
     });
   }
 
   // ---------- patterns ----------
   function cleanPattern(p, i) {
+    const num = (v) => (v === undefined || v === null || v === '' || !isFinite(+v) ? null : +v);
     return {
       key: String(i),
       name: String(p.name || `Pattern ${i + 1}`),
-      lat: p.lat !== undefined ? +p.lat : null,
-      lon: p.lon !== undefined ? +p.lon : null,
+      lat: num(p.lat), lon: num(p.lon),
       inboundCourse: H.norm360(+p.inboundCourse) || 360,
       turn: String(p.turn || 'R').toUpperCase().startsWith('L') ? 'L' : 'R',
       legMinutes: +p.legMinutes || 1,
       altitudeFt: +p.altitudeFt || DEFAULT_ALT,
-      variation: isFinite(+p.variation) && p.variation !== undefined && p.variation !== '' ? +p.variation : null,
+      variation: num(p.variation),
       note: p.note ? String(p.note) : '',
     };
   }
@@ -263,8 +272,8 @@
       patterns = [];
     }
     $('pattern').innerHTML = patterns.length
-      ? patterns.map((p) => `<option value="${p.key}">${esc(p.name)}  ·  ${hdg(p.inboundCourse)} ${p.turn === 'L' ? 'LH' : 'RH'}</option>`).join('')
-      : '<option>No patterns</option>';
+      ? patterns.map((p) => `<option value="${p.key}">${esc(p.name)} · ${hdg(p.inboundCourse)} ${p.turn === 'L' ? 'L' : 'R'}</option>`).join('')
+      : '<option>No holds</option>';
     const saved = patterns.find((p) => p.name === settings.patternName);
     if (saved) $('pattern').value = saved.key;
     render();
@@ -274,10 +283,11 @@
 
   // ---------- forecast ----------
   const LEVELS = [1000, 975, 950, 925, 900, 850];
+  const hasPos = (p) => p.lat !== null && p.lon !== null;
   const fcKey = (p) => `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
 
   async function fetchForecast(p, force) {
-    if (p.lat === null || p.lon === null || !isFinite(p.lat) || !isFinite(p.lon)) return;
+    if (!hasPos(p) || !navigator.onLine) return;
     const key = fcKey(p);
     const cached = forecasts[key];
     if (!force && cached && Date.now() - cached.fetchedAt < FC_MAX_AGE) return;
@@ -301,24 +311,26 @@
     render();
   }
 
-  /** Forecast wind (true) at the pattern's altitude for the hour nearest now. */
+  /** Forecast wind (true) at the hold altitude for the hour nearest now. */
   function forecastWind(p) {
-    if (p.lat === null || p.lon === null) return { error: 'No lat/lon for this pattern in patterns.json.' };
+    if (!hasPos(p)) return { error: 'no lat/lon for this hold in patterns.json' };
     const key = fcKey(p);
     const f = forecasts[key];
-    if (!f) return fcState[key] && fcState[key] !== 'loading' ? { error: fcState[key] } : { loading: true };
+    const err = fcState[key] && fcState[key] !== 'loading' ? fcState[key] : null;
+    if (!f) return err ? { error: err } : { loading: true };
     const hr = f.data.hourly || {};
     const get = (name) => hr[name] || hr[`${name}_ukmo_seamless`];
     const times = (hr.time || []).map((t) => Date.parse(t + 'Z'));
-    if (!times.length) return { error: 'Forecast had no data.' };
+    if (!times.length) return { error: 'forecast had no data' };
     let i = 0;
     times.forEach((t, j) => { if (Math.abs(t - Date.now()) < Math.abs(times[i] - Date.now())) i = j; });
     const levels = LEVELS.map((l) => ({
-      level: l, heightM: get(`geopotential_height_${l}hPa`)?.[i], speed: get(`wind_speed_${l}hPa`)?.[i], dir: get(`wind_direction_${l}hPa`)?.[i],
+      heightM: get(`geopotential_height_${l}hPa`)?.[i], speed: get(`wind_speed_${l}hPa`)?.[i], dir: get(`wind_direction_${l}hPa`)?.[i],
     }));
     const w = H.windAtHeight(levels, p.altitudeFt * 0.3048);
-    if (!w) return { error: 'Forecast had no wind at these levels.' };
-    return { dirT: w.dir, speed: w.speed, validAt: times[i], fetchedAt: f.fetchedAt, error: fcState[key] && fcState[key] !== 'loading' ? fcState[key] : null, loading: fcState[key] === 'loading' };
+    if (!w) return { error: 'forecast had no wind at these levels' };
+    const outOfRange = Math.abs(times[i] - Date.now()) > 90 * 60 * 1000;
+    return { dirT: w.dir, speed: w.speed, validAt: times[i], fetchedAt: f.fetchedAt, error: err, loading: fcState[key] === 'loading', outOfRange };
   }
 
   // ---------- conditions ----------
@@ -328,11 +340,11 @@
     const toMag = (t) => H.norm360(t - variation);
     const ias = parseFloat($('ias').value) || 0;
     const tas = H.tasFromIas(ias, p.altitudeFt);
-    let windDirM, windSpeed, source = radio('windSrc'), fc = null, fallback = false;
+    let windDirM, windSpeed, fc = null, fallback = false;
+    const source = radio('windSrc');
     if (source === 'forecast') {
       fc = forecastWind(p);
-      if (fc.dirT !== undefined) { windDirM = toMag(fc.dirT); windSpeed = fc.speed; }
-      else fallback = true;
+      if (fc.dirT !== undefined && !fc.outOfRange) { windDirM = toMag(fc.dirT); windSpeed = fc.speed; } else fallback = true;
     }
     if (source === 'entered' || fallback) {
       const raw = parseFloat($('windDir').value) || 0;
@@ -341,11 +353,10 @@
     }
     return { ias, tas, windDir: windDirM, windSpeed, limitBank: $('limitBank').checked, ref, variation, source, fc, fallback };
   }
-  /** Wind direction for display in the selected reference. */
   const showDir = (c, dirM) => (c.ref === 'T' ? H.norm360(dirM + c.variation) : dirM);
 
   // ---------- diagram (north up) ----------
-  function diagram(p, r, c, flown, entry) {
+  function diagram(p, c, flown, entry) {
     const S = ([x, y]) => [x, -y];
     const calm = H.noWindPath(p, c.tas, c.limitBank).map(S);
     const track = flown ? flown.path.map(S) : [];
@@ -354,86 +365,86 @@
     const all = calm.concat(track, ePath, eApp, [[0, 0]]);
     let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
     all.forEach(([x, y]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
-    const W = 600, Hh = 420, pad = 50;
+    const W = 600, Hh = 400, pad = 48;
     const sc = Math.min((W - pad * 2) / (maxX - minX || 1), (Hh - pad * 2) / (maxY - minY || 1));
     const ox = W / 2 - ((minX + maxX) / 2) * sc, oy = Hh / 2 - ((minY + maxY) / 2) * sc;
     const P = ([x, y]) => `${(ox + x * sc).toFixed(1)},${(oy + y * sc).toFixed(1)}`;
     const line = (pts) => pts.map(P).join(' ');
-
-    // Arrow on the inbound leg.
     const src = track.length ? track : calm;
     const a = src[src.length - 2], b = src[src.length - 1];
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    // Inbound course line extended beyond the fix on the far side.
     const u = [Math.sin(p.inboundCourse * Math.PI / 180), -Math.cos(p.inboundCourse * Math.PI / 180)];
-    const ext = 3;
-    const fx = ox, fy = oy;
-
+    const ext = 3, fx = ox, fy = oy;
     const arrow = (cx, cy, ang, len, color, id, label) => {
       const rad = ang * Math.PI / 180, dx = Math.sin(rad) * len / 2, dy = -Math.cos(rad) * len / 2;
-      return `<line x1="${cx - dx}" y1="${cy - dy}" x2="${cx + dx}" y2="${cy + dy}" stroke="${color}" stroke-width="2.5" marker-end="url(#${id})"/>
-        <text x="${cx}" y="${cy + len / 2 + 16}" text-anchor="middle" font-size="12" fill="var(--ink-2)" font-family="var(--mono)">${label}</text>`;
+      return `<line x1="${cx - dx}" y1="${cy - dy}" x2="${cx + dx}" y2="${cy + dy}" stroke="${color}" stroke-width="3" marker-end="url(#${id})"/>
+        <text x="${cx}" y="${cy + len / 2 + 18}" text-anchor="middle" font-size="15" fill="var(--ink-2)" font-family="var(--mono)">${label}</text>`;
     };
     const lblSide = Math.sin(p.inboundCourse * Math.PI / 180) >= 0 ? -1 : 1;
     return `<svg class="diagram" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Hold diagram, north up">
       <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
-        <marker id="ahe" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--entry)"/></marker>
-        <marker id="ahw" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--wind)"/></marker>
-        <marker id="ahn" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/></marker>
+        <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        <marker id="ahe" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--entry)"/></marker>
+        <marker id="ahw" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--wind)"/></marker>
+        <marker id="ahn" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/></marker>
       </defs>
       <line x1="${fx - u[0] * ext * sc}" y1="${fy - u[1] * ext * sc}" x2="${fx + u[0] * ext * sc}" y2="${fy + u[1] * ext * sc}" stroke="var(--line)" stroke-width="1"/>
       <polyline points="${line(calm)}" fill="none" stroke="var(--calm)" stroke-width="1.5" stroke-dasharray="2 4"/>
-      ${track.length ? `<polyline points="${line(track)}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
-      <polyline points="${P(a)} ${P(mid)}" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ah)"/>
-      ${eApp.length ? `<polyline points="${line(eApp)}" fill="none" stroke="var(--entry)" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ahe)"/>` : ''}
-      ${ePath.length > 1 ? `<polyline points="${line(ePath)}" fill="none" stroke="var(--entry)" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>` : ''}
-      <polygon points="${fx},${fy - 8} ${fx + 7},${fy + 5} ${fx - 7},${fy + 5}" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
-      <text x="${fx + lblSide * 12}" y="${fy - 10}" text-anchor="${lblSide > 0 ? 'start' : 'end'}" font-size="13" font-weight="600" fill="var(--ink)">${esc(p.name)}</text>
-      ${c.windSpeed > 0.5 ? arrow(40, 42, c.windDir + 180, 36, 'var(--wind)', 'ahw', `${hdg(showDir(c, c.windDir))}${c.ref}/${Math.round(c.windSpeed)}`) : ''}
-      ${arrow(W - 30, 38, 0, 30, 'var(--ink-3)', 'ahn', 'N')}
+      ${track.length ? `<polyline points="${line(track)}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linejoin="round"/>` : ''}
+      <polyline points="${P(a)} ${P(mid)}" fill="none" stroke="var(--accent)" stroke-width="3.5" marker-end="url(#ah)"/>
+      ${eApp.length ? `<polyline points="${line(eApp)}" fill="none" stroke="var(--entry)" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#ahe)"/>` : ''}
+      ${ePath.length > 1 ? `<polyline points="${line(ePath)}" fill="none" stroke="var(--entry)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"/>` : ''}
+      <polygon points="${fx},${fy - 10} ${fx + 9},${fy + 6} ${fx - 9},${fy + 6}" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>
+      <text x="${fx + lblSide * 14}" y="${fy - 12}" text-anchor="${lblSide > 0 ? 'start' : 'end'}" font-size="17" font-weight="700" fill="var(--ink)">${esc(p.name)}</text>
+      ${c.windSpeed > 0.5 ? arrow(44, 40, c.windDir + 180, 40, 'var(--wind)', 'ahw', `${hdg(showDir(c, c.windDir))}/${Math.round(c.windSpeed)}`) : ''}
+      ${arrow(W - 30, 36, 0, 32, 'var(--ink-3)', 'ahn', 'N')}
     </svg>`;
   }
 
   // ---------- render ----------
   function render() {
+    document.body.dataset.view = radio('view');
     const p = current();
     document.querySelectorAll('.refLbl').forEach((e) => { e.textContent = radio('windRef'); });
-    const src = radio('windSrc');
-    $('enteredBox').hidden = src !== 'entered';
     $('methodHint').textContent = radio('method') === 'rules'
       ? 'Outbound: 3× inbound drift; time +1 s per kt headwind (−1 s per kt tailwind).'
       : 'Turns flown in the moving air; solved to roll out on the inbound course one leg time from the fix.';
-    if (!p) { $('figs').innerHTML = ''; $('notes').innerHTML = ''; $('diagram').innerHTML = ''; $('details').innerHTML = ''; $('patInfo').innerHTML = ''; return; }
+    if (!p) { ['figs', 'notes', 'diagram', 'details', 'patInfo', 'forecastBox', 'windWarn'].forEach((id) => { $(id).innerHTML = ''; }); return; }
 
-    if (src === 'forecast') fetchForecast(p, false);
+    if (radio('windSrc') === 'forecast') fetchForecast(p, false);
     const c = conditions(p);
-    $('tasHint').textContent = `TAS ≈ ${Math.round(c.tas)} kt at ${p.altitudeFt} ft (IAS + 2% per 1000 ft)`;
-    $('patInfo').innerHTML = `<div class="tags"><span class="tag">${hdg(p.inboundCourse)} inbound</span><span class="tag">${p.turn === 'L' ? 'Left' : 'Right'} turns</span><span class="tag">${p.legMinutes} min</span><span class="tag">${p.altitudeFt} ft</span>${p.variation !== null ? `<span class="tag">var ${varText(p.variation)}</span>` : ''}</div>${p.note ? `<div class="hint">${esc(p.note)}</div>` : ''}`;
+    $('enteredBox').hidden = c.source !== 'entered' && !c.fallback;
+    $('tasHint').textContent = `TAS ≈ ${Math.round(c.tas)} kt at ${p.altitudeFt} ft`;
+    $('patInfo').innerHTML = `<div><span class="tag">${hdg(p.inboundCourse)} inbound</span><span class="tag">${p.turn === 'L' ? 'Left' : 'Right'} turns</span><span class="tag">${p.legMinutes} min</span><span class="tag">${p.altitudeFt} ft</span>${p.variation !== null ? `<span class="tag">var ${varText(p.variation)}</span>` : ''}</div>${p.note ? `<div class="hint">${esc(p.note)}</div>` : ''}`;
 
-    // Forecast box
-    if (src === 'forecast') {
-      const fc = c.fc;
-      let h = '';
-      if (fc.dirT !== undefined) {
-        const t = new Date(fc.validAt);
-        h = `<div class="wind-box"><div class="big">${hdg(showDir(c, c.windDir))}${c.ref} / ${Math.round(fc.speed)} kt</div>
-          <div class="hint">Met Office forecast at ${p.altitudeFt} ft · valid ${String(t.getUTCHours()).padStart(2, '0')}00Z ${t.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
-          ${c.ref === 'M' ? `· ${hdg(fc.dirT)}T, var ${varText(c.variation)}` : ''}</div>
-          <div class="row" style="margin-top:6px"><button type="button" id="refreshFc">${fc.loading ? 'Updating…' : 'Refresh'}</button></div></div>`;
-        if (fc.error) h += `<div class="warn">Couldn't refresh the forecast (${esc(fc.error)}); showing the last one.</div>`;
-      } else if (fc.loading) {
-        h = `<div class="wind-box">Fetching Met Office forecast…</div>`;
-      } else {
-        h = `<div class="warn">No forecast: ${esc(fc.error)} Using the entered wind below instead.</div>
-          ${p.lat !== null ? '<div class="row" style="margin-top:6px"><button type="button" id="refreshFc">Try again</button></div>' : ''}`;
-        $('enteredBox').hidden = false;
-      }
-      if (p.variation === null && c.ref === 'M') h += `<div class="warn">No <code>variation</code> set for this pattern, so true = magnetic is assumed.</div>`;
-      $('forecastBox').innerHTML = h;
-      const rb = $('refreshFc'); if (rb) rb.onclick = () => fetchForecast(p, true);
-    } else {
-      $('forecastBox').innerHTML = c.ref === 'T' && p.variation === null ? `<div class="warn">No <code>variation</code> set for this pattern, so true = magnetic is assumed.</div>` : '';
+    // Wind bar + warnings
+    const fc = c.fc;
+    let tag = 'entered';
+    if (c.source === 'forecast' && !c.fallback) tag = `fcst ${zTime(fc.validAt)}`;
+    $('windNow').innerHTML = `${hdg(showDir(c, c.windDir))}${c.ref} / ${Math.round(c.windSpeed)} kt<small>${tag}</small>`;
+    let warn = '';
+    if (c.source === 'forecast' && c.fallback) {
+      warn = fc.loading ? '' : fc.outOfRange
+        ? `<div class="warn">Saved forecast doesn't cover now (${zTime(fc.validAt)}). Enter the wind, or refresh in Plan when online.</div>`
+        : `<div class="warn">No forecast${fc.error ? ` (${esc(fc.error)})` : ''}. Enter the wind.</div>`;
+    }
+    if (p.variation === null && (c.ref === 'T' || (c.source === 'forecast' && !c.fallback))) {
+      warn += `<div class="warn plan-only">No <code>variation</code> for this hold, so true = magnetic is assumed.</div>`;
+    }
+    $('windWarn').innerHTML = warn;
+
+    // Forecast card (Plan)
+    if (!hasPos(p)) $('forecastBox').innerHTML = '<div class="hint">Add <code>lat</code> and <code>lon</code> for this hold in patterns.json to get a forecast.</div>';
+    else {
+      const f = forecastWind(p);
+      $('forecastBox').innerHTML = (f.dirT !== undefined
+        ? `<div style="font-family:var(--mono);font-size:18px;font-weight:600">${hdg(c.ref === 'T' ? f.dirT : H.norm360(f.dirT - c.variation))}${c.ref} / ${Math.round(f.speed)} kt</div>
+           <div class="hint">Met Office at ${p.altitudeFt} ft · valid ${zTime(f.validAt)} · downloaded ${new Date(f.fetchedAt).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}${c.ref === 'M' ? ` · ${hdg(f.dirT)}T, var ${varText(c.variation)}` : ''}</div>`
+        : `<div class="hint">${f.loading ? 'Downloading…' : `No forecast yet${f.error ? ` (${esc(f.error)})` : ''}.`}</div>`) +
+        (f.error && f.dirT !== undefined ? `<div class="warn">Couldn't refresh (${esc(f.error)}); showing the saved forecast.</div>` : '') +
+        `<div class="row" style="margin-top:8px"><button type="button" id="refreshFc">${f.loading ? 'Downloading…' : 'Refresh forecast'}</button></div>
+         <div class="hint">Saved on this device for use in flight without signal. The hour nearest now is used.</div>`;
+      $('refreshFc').onclick = () => fetchForecast(p, true);
     }
 
     const r = H.computeHold(p, c);
@@ -441,86 +452,94 @@
     const flown = r.ok ? (method === 'exact' ? r.exact : r.rules) : null;
     const arrivalRaw = $('arrival').value.trim();
     const arrival = arrivalRaw === '' || isNaN(+arrivalRaw) ? null : H.norm360(+arrivalRaw);
-    const entry = r.ok && arrival !== null ? H.entryPath(p, c, arrival, (flown || r.rules).outboundHdg) : null;
+    const entry = flown && arrival !== null ? H.entryPath(p, c, arrival, flown.outboundHdg) : null;
 
-    // Top row
+    // Big figures
     const nw = r.noWind;
     let figs = '';
-    if (!r.ok || !flown) {
-      figs = `<div class="fig full" style="grid-column:1/-1"><div class="error">${esc(r.error || r.exactError)}</div></div>`;
+    if (!flown) {
+      figs = `<div class="fig full"><div class="error">${esc(r.error || r.exactError)}</div></div>`;
     } else {
-      const adj = method === 'rules' ? r.rules.timeAdjust : flown.outboundTime - r.tIn;
-      figs += `<div class="fig"><div class="k">Inbound hdg</div><div class="v">${hdg(r.inbound.hdg)}</div><div class="nw">no wind ${hdg(nw.inboundHdg)}</div></div>`;
+      const adj = flown.outboundTime - r.tIn;
       figs += `<div class="fig"><div class="k">Outbound hdg</div><div class="v">${hdg(flown.outboundHdg)}</div><div class="nw">no wind ${hdg(nw.outboundHdg)}</div></div>`;
-      figs += `<div class="fig"><div class="k">Outbound time</div><div class="v">${mmss(flown.outboundTime)}</div><div class="nw">no wind ${mmss(nw.outboundTime)} · ${adj >= 0 ? '+' : '−'}${Math.abs(Math.round(adj))} s</div></div>`;
+      figs += `<div class="fig"><div class="k">Outbound time</div><div class="v">${mmss(flown.outboundTime)}</div><div class="nw">no wind ${mmss(nw.outboundTime)} ${adj >= 0 ? '+' : '−'}${Math.abs(Math.round(adj))}s</div></div>`;
+      figs += `<div class="fig"><div class="k">Inbound hdg</div><div class="v">${hdg(r.inbound.hdg)}</div><div class="nw">no wind ${hdg(nw.inboundHdg)}</div></div>`;
       if (entry) {
-        const what = entry.entry === 'Direct' ? `turn ${p.turn === 'L' ? 'left' : 'right'} onto ${hdg(flown.outboundHdg)}`
-          : `hdg ${hdg(entry.legHdg)} for ${mmss(r.tIn)}`;
+        const what = entry.entry === 'Direct' ? `turn ${p.turn === 'L' ? 'left' : 'right'} to ${hdg(flown.outboundHdg)}`
+          : `${entry.entry === 'Parallel' ? (p.turn === 'L' ? 'right' : 'left') : 'turn'} to ${hdg(entry.legHdg)} for ${mmss(r.tIn)}`;
         figs += `<div class="fig entry"><div class="k">Entry</div><div class="v word">${entry.entry}</div><div class="x">${what}</div></div>`;
       } else {
-        figs += `<div class="fig entry"><div class="k">Entry</div><div class="v word" style="color:var(--ink-3)">—</div><div class="x">enter heading flying</div></div>`;
+        figs += `<div class="fig entry"><div class="k">Entry</div><div class="v word" style="color:var(--ink-3)">—</div><div class="x">enter heading now</div></div>`;
       }
     }
     $('figs').innerHTML = figs;
 
-    // Notes under the top row
+    // One or two short lines
     let notes = '';
     if (flown) {
-      const ow = r.outboundLeg.headwind;
-      notes += `<p>Wind ${hdg(showDir(c, c.windDir))}${c.ref}/${Math.round(c.windSpeed)} kt${c.source === 'forecast' && !c.fallback ? ' (forecast)' : ' (entered)'} · outbound ${Math.abs(ow) < 0.5 ? 'no head/tailwind' : `${Math.abs(Math.round(ow))} kt ${ow > 0 ? 'headwind' : 'tailwind'}`} · inbound drift ${signed(r.inbound.wca)}.</p>`;
-      notes += `<p>Start outbound timing <b>${flown.timingFrom === 'abeam' ? `abeam ${esc(p.name)}` : 'wings level'}</b>${flown.timingFrom === 'abeam' ? ` (${Math.round(flown.abeamAfter)} s after rolling out)` : ''} — whichever is later of abeam or wings level.</p>`;
-      if (entry) {
-        const how = entry.entry === 'Direct' ? `Over ${esc(p.name)}, turn ${p.turn === 'L' ? 'left' : 'right'} onto the outbound heading and join the hold.`
-          : entry.entry === 'Parallel' ? `Over ${esc(p.name)}, turn ${p.turn === 'L' ? 'right' : 'left'} onto ${hdg(entry.legHdg)} (track ${hdg(entry.parallelTrack)}) for ${mmss(r.tIn)}, then turn ${p.turn === 'L' ? 'right' : 'left'} through more than 180° to intercept inbound or return to the fix.`
-          : `Over ${esc(p.name)}, turn onto ${hdg(entry.legHdg)} (track ${hdg(entry.offsetTrack)}, 30° off the outbound course) for ${mmss(r.tIn)}, then turn ${p.turn === 'L' ? 'left' : 'right'} onto the inbound course.`;
-        notes += `<p><b style="color:var(--entry)">${entry.entry} entry</b> from ${hdg(arrival)}: ${how}${entry.nearBoundary ? ' Within 5° of a sector boundary, so either adjacent entry is acceptable.' : ''}</p>`;
+      notes += `<p>Time from <b>${flown.timingFrom === 'abeam' ? 'abeam the fix' : 'wings level'}</b>${flown.timingFrom === 'abeam' ? ` (≈${Math.round(flown.abeamAfter)} s after rollout)` : ''}.</p>`;
+      if (entry && entry.entry !== 'Direct') {
+        const how = entry.entry === 'Parallel'
+          ? `turn ${p.turn === 'L' ? 'right' : 'left'} to ${hdg(entry.legHdg)} for ${mmss(r.tIn)}, then ${p.turn === 'L' ? 'right' : 'left'} through 180°+ back to the fix.`
+          : `turn to ${hdg(entry.legHdg)} for ${mmss(r.tIn)}, then ${p.turn === 'L' ? 'left' : 'right'} onto the inbound course.`;
+        notes += `<p><b style="color:var(--entry)">${entry.entry}:</b> over the fix, ${how}</p>`;
       }
+      if (entry && entry.nearBoundary) notes += `<p class="hint">Within 5° of a sector boundary: either entry is fine.</p>`;
     }
     $('notes').innerHTML = notes;
 
-    // Diagram
-    $('diagram').innerHTML = diagram(p, r, c, flown, entry) +
-      `<div class="legend"><span><i style="border-color:var(--accent)"></i>Ground track (${method === 'exact' ? 'exact' : 'rule of thumb'})</span>
-       <span><i style="border-color:var(--calm);border-top-style:dotted"></i>No-wind pattern</span>
-       ${entry ? '<span><i style="border-color:var(--entry);border-top-style:dashed"></i>Entry</span>' : ''}</div>`;
+    $('diagram').innerHTML = flown ? diagram(p, c, flown, entry) +
+      `<div class="legend plan-only"><span><i style="border-color:var(--accent)"></i>Ground track (${method === 'exact' ? 'exact' : 'rule of thumb'})</span>
+       <span><i style="border-color:var(--calm);border-top-style:dotted"></i>No wind</span>
+       ${entry ? '<span><i style="border-color:var(--entry);border-top-style:dashed"></i>Entry</span>' : ''}</div>` : '';
 
-    // Details
+    // Comparison (Plan)
     if (r.ok && r.exact) {
-      const ru = r.rules, ex = r.exact;
-      const ro = ru.rollout;
-      const roText = Math.abs(ro.cross) < 0.05 ? 'on the inbound course' : `${(Math.abs(ro.cross) * 1852 / 1000).toFixed(1)} km / ${Math.abs(ro.cross).toFixed(2)} nm ${ro.cross > 0 ? 'right' : 'left'} of the inbound course`;
-      $('details').innerHTML = `<table style="margin-top:10px">
-          <tr><th></th><th class="n">Rule of thumb</th><th class="n">Exact</th></tr>
+      const ru = r.rules, ex = r.exact, ro = ru.rollout;
+      const ow = r.outboundLeg.headwind;
+      const roText = Math.abs(ro.cross) < 0.05 ? 'on the inbound course' : `${Math.abs(ro.cross).toFixed(2)} nm ${ro.cross > 0 ? 'right' : 'left'} of the inbound course`;
+      $('details').innerHTML = `<table>
+          <tr><th></th><th class="n">Rule</th><th class="n">Exact</th></tr>
           <tr><td>Inbound heading</td><td class="n">${hdg(r.inbound.hdg)}</td><td class="n">${hdg(r.inbound.hdg)}</td></tr>
           <tr><td>Outbound heading</td><td class="n">${hdg(ru.outboundHdg)}</td><td class="n">${hdg(ex.outboundHdg)}</td></tr>
           <tr><td>Outbound time</td><td class="n">${mmss(ru.outboundTime)}</td><td class="n">${mmss(ex.outboundTime)}</td></tr>
-          <tr><td>Inbound leg after rollout</td><td class="n">${mmss(ro.inboundSecs)}</td><td class="n">${mmss(r.tIn)}</td></tr>
+          <tr><td>Inbound leg you get</td><td class="n">${mmss(ro.inboundSecs)}</td><td class="n">${mmss(r.tIn)}</td></tr>
+          <tr><td>Outbound head/tailwind</td><td class="n" colspan="2">${Math.abs(ow) < 0.5 ? '0 kt' : `${Math.abs(Math.round(ow))} kt ${ow > 0 ? 'head' : 'tail'}`}</td></tr>
+          <tr><td>Inbound drift correction</td><td class="n" colspan="2">${signed(r.inbound.wca)}</td></tr>
+          <tr><td>Groundspeed in / out</td><td class="n" colspan="2">${r.inbound.gs.toFixed(0)} / ${flown.outboundGs.toFixed(0)} kt</td></tr>
+          <tr><td>Turn rate / radius</td><td class="n" colspan="2">${r.rate.toFixed(2)}°/s / ${r.radiusNm.toFixed(2)} nm</td></tr>
         </table>
-        <div class="hint">Flying the rule of thumb, you roll out ${roText}.</div>
-        <details><summary>More figures</summary>
-          <table style="margin-top:8px">
-            <tr><td>IAS / TAS</td><td class="n">${Math.round(c.ias)} / ${Math.round(c.tas)} kt</td></tr>
-            <tr><td>Groundspeed inbound / outbound</td><td class="n">${r.inbound.gs.toFixed(0)} / ${flown.outboundGs.toFixed(0)} kt</td></tr>
-            <tr><td>Crosswind inbound</td><td class="n">${Math.abs(r.inbound.crosswind) < 0.5 ? '0 kt' : `${Math.abs(r.inbound.crosswind).toFixed(0)} kt from ${r.inbound.crosswind > 0 ? 'left' : 'right'}`}</td></tr>
-            <tr><td>Outbound heading 2× drift</td><td class="n">${hdg(ru.outboundHdg2)}</td></tr>
-            <tr><td>Turn rate / radius</td><td class="n">${r.rate.toFixed(2)}°/s / ${r.radiusNm.toFixed(2)} nm</td></tr>
-            <tr><td>Circuit time (${method === 'exact' ? 'exact' : 'rule'})</td><td class="n">${mmss(flown.totalSecs)}</td></tr>
-          </table>
-        </details>`;
+        <div class="hint">Flying the rule of thumb, you roll out ${roText}.</div>`;
     } else {
-      $('details').innerHTML = r.ok && r.exactError ? `<div class="hint" style="margin-top:8px">${esc(r.exactError)}</div>` : '';
+      $('details').innerHTML = r.exactError ? `<div class="hint">${esc(r.exactError)}</div>` : '';
     }
     saveSettings();
+    keepAwake();
   }
+
+  // ---------- keep the screen on while flying ----------
+  let wakeLock = null;
+  async function keepAwake() {
+    const want = radio('view') === 'fly' && document.visibilityState === 'visible';
+    try {
+      if (want && !wakeLock && 'wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch { wakeLock = null; /* not allowed or unsupported */ }
+  }
+  document.addEventListener('visibilitychange', keepAwake);
 
   // ---------- events ----------
   ['ias', 'windDir', 'windSpd', 'arrival', 'limitBank'].forEach((id) => $(id).addEventListener('input', render));
-  document.querySelectorAll('input[name=windSrc], input[name=windRef], input[name=method]').forEach((el) => el.addEventListener('change', render));
-  $('pattern').addEventListener('change', () => { settings.patternName = current()?.name; render(); });
+  document.querySelectorAll('input[name=windSrc], input[name=windRef], input[name=method], input[name=view]').forEach((el) => el.addEventListener('change', render));
+  $('pattern').addEventListener('change', render);
+  $('arrival').addEventListener('focus', (e) => e.target.select());
+  window.addEventListener('online', () => { const p = current(); if (p) fetchForecast(p, false); });
 
   loadPatterns();
-  // Refresh forecasts periodically while the page is open.
-  setInterval(() => { const p = current(); if (p && radio('windSrc') === 'forecast') fetchForecast(p, false); }, 5 * 60 * 1000);
+  setInterval(() => { const p = current(); if (p && radio('windSrc') === 'forecast') fetchForecast(p, false); render(); }, 5 * 60 * 1000);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 </body>

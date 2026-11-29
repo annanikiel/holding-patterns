@@ -7,22 +7,26 @@ Live site (once GitHub Pages is enabled): https://annanikiel.github.io/holding-p
 
 ## Using it
 
-1. Pick a hold from the dropdown (the list comes from `patterns.json`).
-2. Enter the **heading you're flying** towards the fix. The app picks the entry
-   (direct, teardrop or parallel) and draws it as a dashed line.
-3. Enter your **IAS** (default 100 kt). TAS is worked out at the hold altitude
-   with +2% per 1000 ft.
-4. Choose where the wind comes from:
-   - **Forecast** (default): the UK Met Office model via Open-Meteo for the
-     selected hold's position, interpolated to 2000 ft (or the hold's
-     `altitudeFt`), for the hour nearest now.
-   - **Entered**: wind direction and speed typed in by hand.
-5. Use the **Magnetic / True** switch to choose how wind directions are shown
-   and how an entered wind is read. Forecasts are true; the hold's
-   `variation` is used to convert them.
+The app has two screens.
 
-The top row shows the inbound heading, outbound heading, outbound time and entry,
-with the no-wind values in smaller type underneath.
+**Plan** (on the ground)
+- Check the hold's details, IAS (default 100 kt), Magnetic/True and the method.
+- Tap **Refresh forecast** while you have signal. The Met Office forecast at
+  2000 ft (or the hold's `altitudeFt`) is saved on the device for the next
+  two days, and the app always uses the hour nearest now.
+- Compare the rule of thumb with the exact solution.
+
+**Fly** (in the air; keeps the screen on)
+- Pick the hold and type the **heading you're flying now**.
+- The wind bar shows the wind in use. Switch to **Entered** to type in a wind
+  from ATC or ATIS.
+- Read the big figures: outbound heading, outbound time, inbound heading and
+  entry (direct, teardrop or parallel), with the no-wind values underneath.
+  The diagram (north up) shows the hold and the entry as a dashed line.
+
+**Offline:** once the site has been opened once (ideally added to your home
+screen), it works with no signal, using the last saved forecast. If the saved
+forecast doesn't cover the current time, it tells you to enter the wind.
 
 **Method**
 - **Rule of thumb** (default): inbound heading corrected for drift; outbound
