@@ -23,6 +23,11 @@ The app has two screens.
 - Read the big figures: outbound heading, outbound time, inbound heading and
   entry (direct, teardrop or parallel), with the no-wind values underneath.
   The diagram (north up) shows the hold and the entry as a dashed line.
+- **Timer:** tap **Start** abeam the fix or at wings level (whichever is
+  later). It counts up and shows the time left to the outbound time, then
+  flashes **TURN INBOUND** and vibrates (on phones that support it). Tap
+  **Stop** to freeze it, **Reset** to clear. It keeps time even if the screen
+  locks or the page reloads.
 
 **Offline:** once the site has been opened once (ideally added to your home
 screen), it works with no signal, using the last saved forecast. If the saved

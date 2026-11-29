@@ -1,7 +1,7 @@
 // Offline support: app files are fetched from the network when possible
 // (so updates show up) and served from the cache when there's no signal.
 // The forecast is stored separately by the page.
-const CACHE = 'holding-patterns-v1';
+const CACHE = 'holding-patterns-v2';
 const FILES = ['./', 'index.html', 'hold-math.js', 'patterns.json', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {

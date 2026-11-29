@@ -83,6 +83,18 @@
   .fig .x { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
   .fig.entry .v { color: var(--entry); }
   @media (max-width: 380px) { .fig .v { font-size: 38px; } .fig .v.word { font-size: 25px; } }
+  .timer { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+  .timer .k { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .timer .tv { font-family: var(--mono); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .timer .tx { font-size: 14px; color: var(--ink-2); margin-top: 4px; min-height: 1.4em; }
+  .timer .tbtns { display: flex; flex-direction: column; gap: 8px; }
+  .timer button.go { min-width: 120px; min-height: 64px; font-size: 22px; font-weight: 700; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .timer button.go.stop { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .timer button.reset { min-height: 40px; }
+  .timer.due { border-color: var(--wind); box-shadow: 0 0 0 2px var(--wind) inset; }
+  .timer.due .tx { color: var(--wind); font-weight: 700; font-size: 18px; }
+  @keyframes flash { 50% { background: var(--warn-bg); } }
+  .timer.due.running { animation: flash 1s step-end 3; }
   .notes { font-size: 14px; color: var(--ink-2); margin: 10px 2px 0; }
   .notes p { margin: 3px 0; }
 
@@ -140,6 +152,17 @@
   <div id="windWarn"></div>
 
   <section class="figs" id="figs" aria-live="polite"></section>
+  <section class="timer" id="timer">
+    <div>
+      <div class="k">Timer</div>
+      <div class="tv" id="tElapsed">0:00</div>
+      <div class="tx" id="tInfo" aria-live="polite"></div>
+    </div>
+    <div class="tbtns">
+      <button type="button" class="go" id="tStart">Start</button>
+      <button type="button" class="reset" id="tReset">Reset</button>
+    </div>
+  </section>
   <div class="notes" id="notes"></div>
   <div id="diagram"></div>
 
@@ -473,6 +496,8 @@
       }
     }
     $('figs').innerHTML = figs;
+    timerTarget = flown ? flown.outboundTime : null;
+    tick();
 
     // One or two short lines
     let notes = '';
@@ -516,6 +541,44 @@
     saveSettings();
     keepAwake();
   }
+
+  // ---------- stopwatch ----------
+  // Elapsed time comes from the clock, so it stays right if the screen sleeps
+  // or the page reloads mid-hold.
+  const TKEY = 'holdingTimer.v1';
+  const tState = Object.assign({ startedAt: null, elapsed: 0, alerted: false }, store.get(TKEY, {}));
+  let timerTarget = null;
+  const tElapsed = () => (tState.startedAt ? (Date.now() - tState.startedAt) / 1000 : tState.elapsed);
+  const clock = (sec) => { const t = Math.floor(sec); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  function tick() {
+    const el = tElapsed(), running = !!tState.startedAt;
+    $('tElapsed').textContent = clock(el);
+    const btn = $('tStart');
+    btn.textContent = running ? 'Stop' : 'Start';
+    btn.classList.toggle('stop', running);
+    let info = '', due = false;
+    if (timerTarget !== null && (running || el > 0)) {
+      const left = timerTarget - el;
+      if (left > 0) info = `turn inbound in ${clock(Math.ceil(left))} <span style="color:var(--ink-3)">(outbound ${mmss(timerTarget)})</span>`;
+      else { info = 'TURN INBOUND'; due = true; }
+    } else if (timerTarget !== null) info = `<span style="color:var(--ink-3)">start abeam or wings level · outbound ${mmss(timerTarget)}</span>`;
+    if (due && running && !tState.alerted) {
+      tState.alerted = true; store.set(TKEY, tState);
+      try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch { /* no vibration */ }
+    }
+    $('tInfo').innerHTML = info;
+    $('timer').classList.toggle('due', due);
+    $('timer').classList.toggle('running', running);
+  }
+  $('tStart').addEventListener('click', () => {
+    if (tState.startedAt) { tState.elapsed = tElapsed(); tState.startedAt = null; }
+    else { tState.startedAt = Date.now(); tState.elapsed = 0; tState.alerted = false; }
+    store.set(TKEY, tState); tick();
+  });
+  $('tReset').addEventListener('click', () => {
+    tState.startedAt = null; tState.elapsed = 0; tState.alerted = false; store.set(TKEY, tState); tick();
+  });
+  setInterval(tick, 250);
 
   // ---------- keep the screen on while flying ----------
   let wakeLock = null;
