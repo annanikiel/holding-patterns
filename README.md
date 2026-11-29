@@ -35,3 +35,15 @@ node test/hold-math.test.js
 ```
 
 A training and planning aid, not a substitute for published procedures.
+
+## Deploying to GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` runs the tests, builds the site
+with `scripts/build-site.sh` and publishes it to GitHub Pages. It runs on every
+push to `main`, and you can also start it by hand from the Actions tab.
+
+One-time setup: in the repository on GitHub, go to **Settings → Pages** and set
+**Source** to **GitHub Actions**. The site will then be at
+`https://<owner>.github.io/<repo>/`.
+
+To check the build locally, run `./scripts/build-site.sh` and open `_site/index.html`.
